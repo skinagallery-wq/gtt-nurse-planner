@@ -1,0 +1,31 @@
+name: Inspect project archive
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "GTT_Nurse_Planner_v1.0.zip"
+      - ".github/workflows/inspect-project.yml"
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect ZIP structure
+        run: |
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          p = Path("GTT_Nurse_Planner_v1.0.zip")
+          with zipfile.ZipFile(p) as z:
+              for item in z.infolist():
+                  print(f"{item.file_size:>10}  {item.filename}")
+              z.extractall("project")
+          PY
+      - name: Save extracted project
+        uses: actions/upload-artifact@v4
+        with:
+          name: gtt-nurse-planner-source
+          path: project/
+          if-no-files-found: error
