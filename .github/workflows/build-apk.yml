@@ -1,4 +1,4 @@
-name: Build GTT Nurse Planner Secure APK v1.2.1
+name: Build GTT Nurse Planner Secure APK v1.2.2
 
 on:
   workflow_dispatch:
@@ -72,7 +72,12 @@ jobs:
           p=Path('app/src/main/AndroidManifest.xml')
           s=p.read_text()
           s=s.replace('xmlns:android="http://schemas.android.com/apk/res/android"', 'xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"')
-          s=s.replace('<application ', '<application android:allowBackup="false" android:usesCleartextTraffic="false" ')
+          
+          import re
+          if re.search(r'android:allowBackup="[^"]+"',s): s=re.sub(r'android:allowBackup="[^"]+"','android:allowBackup="false"',s)
+          else: s=s.replace('<application ', '<application android:allowBackup="false" ',1)
+          if re.search(r'android:usesCleartextTraffic="[^"]+"',s): s=re.sub(r'android:usesCleartextTraffic="[^"]+"','android:usesCleartextTraffic="false"',s)
+          else: s=s.replace('<application ', '<application android:usesCleartextTraffic="false" ',1)
           s=s.replace('</manifest>', '    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />\n</manifest>')
           p.write_text(s)
           files=list(Path('app/src/main/java').rglob('MainActivity.java'))
@@ -105,14 +110,14 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GTT-Nurse-Planner-Secure-v1.2.1-APK
+          name: GTT-Nurse-Planner-Secure-v1.2.2-APK
           path: source/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
       - name: Upload expanded secure source
         uses: actions/upload-artifact@v4
         with:
-          name: GTT-Nurse-Planner-Secure-v1.2.1-Source
+          name: GTT-Nurse-Planner-Secure-v1.2.2-Source
           path: source/www/
           if-no-files-found: error
           retention-days: 30
