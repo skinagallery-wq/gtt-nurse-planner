@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const META='gtt_np_vault_meta_v1',DATA='gtt_np_vault_cipher_v1',LEGACY='gtt_nurse_planner_v1';
 let key=null,pinSession='',queue=Promise.resolve(),idle=null,hidden=null;
-const enc=new TextEncoder(),dec=new TextDecoder(),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const enc=new TextEncoder(),dec=new TextDecoder(),b64=b=>{const x=new Uint8Array(b);let s='';for(let i=0;i<x.length;i+=32768)s+=String.fromCharCode(...x.subarray(i,i+32768));return btoa(s)},un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const derive=async(pin,salt)=>{const m=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
 const encrypt=async(data,k)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(data)));return{iv:b64(iv),cipher:b64(cipher)}};
 const decrypt=async(blob,k)=>JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(blob.iv)},k,un64(blob.cipher))));
