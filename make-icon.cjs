@@ -1,0 +1,1 @@
+const fs=require('fs');const sharp=require('sharp');(async()=>{const svg=fs.readFileSync('gtt-nurse-icon.svg');fs.mkdirSync('assets',{recursive:true});await sharp(svg).resize(1024,1024).png().toFile('assets/icon-only.png');await sharp(svg).resize(1024,1024).png().toFile('assets/icon-foreground.png');})();
