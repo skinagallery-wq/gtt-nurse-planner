@@ -1,4 +1,4 @@
-name: Build GTT Nurse Planner Secure APK v1.2.2
+name: Build GTT Nurse Planner Secure APK v1.2.3
 
 on:
   workflow_dispatch:
@@ -36,6 +36,10 @@ jobs:
           unzip -q GTT_Nurse_Planner_v1.0.zip -d source
           test -f source/package.json
           test -d source/www
+          rm -f source/capacitor.config.ts source/capacitor.config.js
+          cat > source/capacitor.config.json <<'JSON'
+          {"appId":"com.gtt.nurseplanner.secure","appName":"GTT Nurse Planner","webDir":"www","bundledWebRuntime":false}
+          JSON
           cp advanced.js source/www/advanced.js
           cp security.js source/www/security.js
           cp secure-patch.cjs source/secure-patch.cjs
@@ -110,14 +114,14 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GTT-Nurse-Planner-Secure-v1.2.2-APK
+          name: GTT-Nurse-Planner-Secure-v1.2.3-APK
           path: source/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
       - name: Upload expanded secure source
         uses: actions/upload-artifact@v4
         with:
-          name: GTT-Nurse-Planner-Secure-v1.2.2-Source
+          name: GTT-Nurse-Planner-Secure-v1.2.3-Source
           path: source/www/
           if-no-files-found: error
           retention-days: 30
