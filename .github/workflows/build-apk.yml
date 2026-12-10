@@ -82,7 +82,8 @@ jobs:
           else: s=s.replace('<application ', '<application android:allowBackup="false" ',1)
           if re.search(r'android:usesCleartextTraffic="[^"]+"',s): s=re.sub(r'android:usesCleartextTraffic="[^"]+"','android:usesCleartextTraffic="false"',s)
           else: s=s.replace('<application ', '<application android:usesCleartextTraffic="false" ',1)
-          s=s.replace('</manifest>', '    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />\n</manifest>')
+           s=re.sub(r'\\s*<uses-permission[^>]*android:name="android.permission.INTERNET"[^>]*/>', '', s)
+          s=s.replace('</manifest>', '    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />\\n</manifest>')
           p.write_text(s)
           files=list(Path('app/src/main/java').rglob('MainActivity.java'))
           if not files: raise SystemExit('MainActivity.java not found')
@@ -111,6 +112,22 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+      - name: Verify APK security settings
+        working-directory: source/android
+        shell: bash
+        run: |
+          AAPT=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)
+          test -n "$AAPT"
+          PERMS=$("$AAPT" dump permissions app/build/outputs/apk/debug/app-debug.apk)
+          echo "$PERMS"
+          if echo "$PERMS" | grep -q "android.permission.INTERNET"; then
+            echo "Unexpected INTERNET permission in APK"
+            exit 1
+          fi
+          BADGING=$("$AAPT" dump badging app/build/outputs/apk/debug/app-debug.apk)
+          echo "$BADGING" | grep -q "com.gtt.nurseplanner.secure"
+          unzip -p app/build/outputs/apk/debug/app-debug.apk assets/public/index.html | grep -q '<script src="security.js"></script><script src="app.js"></script><script src="advanced.js"></script>'
+          unzip -p app/build/outputs/apk/debug/app-debug.apk assets/public/security.js | grep -q 'AES-GCM'
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
