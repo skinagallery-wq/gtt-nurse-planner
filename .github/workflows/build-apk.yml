@@ -48,6 +48,9 @@ jobs:
       - name: Install dependencies
         working-directory: source
         run: npm install --no-audit --no-fund
+      - name: Generate Android project
+        working-directory: source
+        run: npx cap add android
       - name: Generate Persian launcher icon assets
         working-directory: source
         run: |
@@ -55,9 +58,6 @@ jobs:
           cp ../make-icon.cjs ./make-icon.cjs
           node make-icon.cjs
           npx capacitor-assets generate --android
-      - name: Generate Android project
-        working-directory: source
-        run: npx cap add android
       - name: Sync web app and native notifications
         working-directory: source
         run: npx cap sync android
