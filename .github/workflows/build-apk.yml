@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "GTT_Nurse_Planner_v1.0.zip"
+      - "advanced.js"
       - ".github/workflows/build-apk.yml"
 
 permissions:
@@ -16,46 +17,51 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
-      - name: Extract project
+      - name: Extract project and apply advanced modules
         run: |
           mkdir source
           unzip -q GTT_Nurse_Planner_v1.0.zip -d source
           test -f source/package.json
           test -d source/www
-
+          cp advanced.js source/www/advanced.js
+          sed -i 's/id="clearData"/id="clearAll"/' source/www/index.html
+          sed -i 's#<script src="app.js"></script>#<script src="app.js"></script><script src="advanced.js"></script>#' source/www/index.html
+          sed -i "s#'./icon.svg'#'./icon.svg','./advanced.js'#" source/www/sw.js
+          node -e "const fs=require('fs');const p=require('./source/package.json');p.version='1.1.0';p.dependencies['@capacitor/local-notifications']='6.0.2';fs.writeFileSync('./source/package.json',JSON.stringify(p,null,2))"
       - name: Install dependencies
         working-directory: source
         run: npm install --no-audit --no-fund
-
       - name: Generate Android project
         working-directory: source
         run: npx cap add android
-
-      - name: Sync web app
+      - name: Sync web app and native notifications
         working-directory: source
         run: npx cap sync android
-
       - name: Build debug APK
         working-directory: source/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
-
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GTT-Nurse-Planner-debug-APK
+          name: GTT-Nurse-Planner-Advanced-v1.1-APK
           path: source/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 30
+      - name: Upload expanded source
+        uses: actions/upload-artifact@v4
+        with:
+          name: GTT-Nurse-Planner-Advanced-v1.1-Source
+          path: source/www/
+          if-no-files-found: error
+          retention-days: 30
