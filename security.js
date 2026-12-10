@@ -1,3 +1,4 @@
+/* Secure build marker: package id com.gtt.nurseplanner.secure */
 (()=>{'use strict';
 const META='gtt_np_vault_meta_v1',DATA='gtt_np_vault_cipher_v1',LEGACY='gtt_nurse_planner_v1';
 let key=null,pinSession='',queue=Promise.resolve(),idle=null,hidden=null;
