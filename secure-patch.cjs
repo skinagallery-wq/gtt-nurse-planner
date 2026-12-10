@@ -1,3 +1,4 @@
+/* Release 1.2.4: assert security gate and advanced modules are loaded. */
 const fs=require('fs');const p='www/app.js';let s=fs.readFileSync(p,'utf8');
 function rep(a,b,n){if(!s.includes(a))throw Error('Missing patch anchor: '+n);s=s.replace(a,b)}
 rep("let db=loadDB(), lang=localStorage.getItem('gtt_np_lang')||'fa';","let db=structuredClone(defaults), lang=localStorage.getItem('gtt_np_lang')||'fa';",'db init');
