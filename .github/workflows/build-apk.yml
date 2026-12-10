@@ -36,7 +36,12 @@ jobs:
           sed -i 's/id="clearData"/id="clearAll"/' source/www/index.html
           sed -i 's#<script src="app.js"></script>#<script src="app.js"></script><script src="advanced.js"></script>#' source/www/index.html
           sed -i "s#'./icon.svg'#'./icon.svg','./advanced.js'#" source/www/sw.js
+          sed -i "s/\$a('apTasks').textContent+(n?/\$a('apTasks').textContent=(n?/" source/www/advanced.js
           node -e "const fs=require('fs');const p=require('./source/package.json');p.version='1.1.0';p.dependencies['@capacitor/local-notifications']='6.0.2';fs.writeFileSync('./source/package.json',JSON.stringify(p,null,2))"
+      - name: Validate JavaScript
+        run: |
+          node --check source/www/app.js
+          node --check source/www/advanced.js
       - name: Install dependencies
         working-directory: source
         run: npm install --no-audit --no-fund
