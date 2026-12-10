@@ -1,4 +1,4 @@
-name: Build GTT Nurse Planner Secure APK v1.2.3
+name: Build GTT Nurse Planner Secure APK v1.2.4
 
 on:
   workflow_dispatch:
@@ -46,7 +46,7 @@ jobs:
           cp gtt-nurse-icon.svg source/www/icon.svg
           sed -i 's/id="clearData"/id="clearAll"/' source/www/index.html
           sed -i "s/\$a('apTasks').textContent+(n?/\$a('apTasks').textContent=(n?/" source/www/advanced.js
-          node -e "const fs=require('fs');const p=require('./source/package.json');p.version='1.2.0';p.dependencies['@capacitor/local-notifications']='6.0.0';p.devDependencies['@capacitor/assets']='3.0.5';p.devDependencies['sharp']='0.33.5';fs.writeFileSync('./source/package.json',JSON.stringify(p,null,2))"
+          node -e "const fs=require('fs');const p=require('./source/package.json');p.version='1.2.4';p.dependencies['@capacitor/local-notifications']='6.0.0';p.devDependencies['@capacitor/assets']='3.0.5';p.devDependencies['sharp']='0.33.5';fs.writeFileSync('./source/package.json',JSON.stringify(p,null,2))"
           cd source && node secure-patch.cjs
           node --check www/app.js
           node --check www/advanced.js
@@ -114,14 +114,14 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GTT-Nurse-Planner-Secure-v1.2.3-APK
+          name: GTT-Nurse-Planner-Secure-v1.2.4-APK
           path: source/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
       - name: Upload expanded secure source
         uses: actions/upload-artifact@v4
         with:
-          name: GTT-Nurse-Planner-Secure-v1.2.3-Source
+          name: GTT-Nurse-Planner-Secure-v1.2.4-Source
           path: source/www/
           if-no-files-found: error
           retention-days: 30
