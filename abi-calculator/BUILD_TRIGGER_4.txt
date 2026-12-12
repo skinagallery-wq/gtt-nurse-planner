@@ -1,0 +1,1 @@
+Build after switching Capacitor config to JSON.
