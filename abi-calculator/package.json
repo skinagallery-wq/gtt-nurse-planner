@@ -1,0 +1,17 @@
+{
+  "name": "gtt-abi-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-first ABI calculator for wound care nurses",
+  "scripts": {
+    "android:init": "cap add android",
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
